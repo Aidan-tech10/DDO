@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDO · Daily Dance Outfits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#140b17;--panel:#201229;--line:#3a2549;--gold:#e8b94c;--cream:#f4ede1;--mute:#a998b5;--red:#d23b57}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--cream);font:16px/1.5 'DM Sans',system-ui,sans-serif;min-height:100vh}
+h1,h2,h3,.logo{font-family:'Syne',sans-serif;font-weight:800;letter-spacing:-.02em}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
+.btn{background:var(--gold);color:#1a0f1f;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:700}
+.btn.ghost{background:none;color:var(--cream);border:1px solid var(--line)}
+.btn.danger{background:none;color:var(--red);border:1px solid var(--red)}
+.btn:hover{filter:brightness(1.1)}
+input{font:inherit;background:#150c1a;color:var(--cream);border:1px solid var(--line);border-radius:12px;padding:.75rem 1rem;width:100%}
+label{display:block;font-size:.85rem;color:var(--mute);margin:1rem 0 .3rem}
+.err{color:var(--red);min-height:1.4em;margin-top:.75rem;font-size:.9rem}
+
+/* login */
+#login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.hero{padding:4rem;display:flex;flex-direction:column;justify-content:flex-end;background:
+ radial-gradient(circle at 20% 15%,#4a1f5c88,transparent 55%),
+ repeating-linear-gradient(115deg,transparent 0 38px,#ffffff06 38px 40px),#1b0f21;border-right:1px solid var(--line)}
+.hero .logo{font-size:clamp(5rem,16vw,12rem);line-height:.85;color:var(--gold)}
+.hero p{max-width:26ch;margin-top:1.5rem;color:var(--mute);font-size:1.15rem}
+.formwrap{display:grid;place-items:center;padding:2rem}
+.form{width:100%;max-width:360px}
+.form h2{font-size:2rem;margin-bottom:.5rem}
+.form .btn{width:100%;margin-top:1.5rem}
+
+/* app */
+header{display:flex;align-items:center;gap:1.5rem;padding:1rem 2rem;border-bottom:1px solid var(--line);position:sticky;top:0;background:#140b17ee;backdrop-filter:blur(8px);z-index:5}
+header .logo{font-size:1.6rem;color:var(--gold)}
+nav{display:flex;gap:.25rem;flex:1}
+nav button{background:none;border:0;padding:.5rem 1rem;border-radius:999px;color:var(--mute)}
+nav button[aria-current=true]{background:var(--panel);color:var(--cream)}
+.who{color:var(--mute);font-size:.9rem}
+main{max-width:1200px;margin:0 auto;padding:2.5rem 2rem 5rem}
+.head{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;margin-bottom:2rem}
+.head h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1}
+.head p{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1.25rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.card:first-child{grid-column:span 2;grid-row:span 1}
+.art{aspect-ratio:4/5;display:block;width:100%}
+.card:first-child .art{aspect-ratio:8/5}
+.meta{padding:1rem 1.1rem 1.1rem}
+.meta h3{font-size:1.05rem}
+.meta ul{list-style:none;padding:0;color:var(--mute);font-size:.85rem;margin:.4rem 0 .8rem}
+.acts{display:flex;gap:.4rem}
+.acts button{background:none;border:1px solid var(--line);border-radius:999px;padding:.35rem .8rem;font-size:.85rem}
+.acts button[aria-pressed=true]{background:var(--gold);color:#1a0f1f;border-color:var(--gold)}
+.acts .like[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.artwrap{position:relative;display:block}
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+.photo.on{opacity:1}
+.empty{padding:4rem 1rem;text-align:center;color:var(--mute)}
+
+/* admin */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:1.5rem;margin-bottom:1.5rem}
+.panel h2{font-size:1.3rem;margin-bottom:1rem}
+.row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.add{display:grid;grid-template-columns:1fr 1fr auto;gap:.75rem;align-items:end}
+.add label{margin-top:0}
+.switch{appearance:none;width:46px;height:26px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;padding:0;border:0;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--cream);transition:transform .15s}
+.switch:checked{background:var(--gold)}
+.switch:checked::after{transform:translateX(20px);background:#1a0f1f}
+dialog{background:var(--panel);color:var(--cream);border:1px solid var(--line);border-radius:20px;padding:2rem;max-width:420px}
+dialog::backdrop{background:#000a}
+@media(max-width:760px){#login{grid-template-columns:1fr}.hero{padding:2rem;min-height:36vh}.card:first-child{grid-column:auto}.card:first-child .art{aspect-ratio:4/5}.add{grid-template-columns:1fr}header{padding:.75rem 1rem;flex-wrap:wrap}main{padding:1.5rem 1rem 4rem}}
+dialog#ar{width:min(760px,94vw);max-width:none}
+.modes{display:flex;gap:.4rem;flex-wrap:wrap;margin:1rem 0}
+.modes button{background:none;border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem;color:var(--mute)}
+.modes button[aria-current=true]{background:var(--gold);color:#1a0f1f;border-color:var(--gold)}
+#arstage{position:relative;height:min(60vh,480px);background:#150c1a;border-radius:16px;overflow:hidden}
+.cam{position:relative;width:100%;height:100%}
+.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.ref{position:absolute;right:8px;bottom:8px;width:90px;border-radius:10px;border:1px solid var(--line)}
+#armsg{color:var(--mute);margin-top:.75rem;font-size:.9rem;min-height:1.4em}
+.msgs{display:grid;grid-template-columns:280px 1fr;gap:1rem;height:min(70vh,640px)}
+.msgs aside,.msgs section{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:auto;display:flex;flex-direction:column}
+.cl{padding:.75rem;display:flex;gap:.4rem;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.cl button{border:1px solid var(--line);background:none;border-radius:999px;padding:.35rem .8rem;font-size:.85rem;color:var(--mute)}
+.cl button[aria-pressed=true]{background:var(--gold);color:#1a0f1f;border-color:var(--gold)}
+.ci{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:.8rem 1rem;color:var(--cream)}
+.ci[aria-current=true]{background:#2c1a38}
+.ci b{display:block;text-transform:capitalize}.ci span{display:block;color:var(--mute);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:.7rem;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:.05rem .5rem;margin-left:.5rem}
+.thead{padding:.8rem 1rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.5rem;text-transform:capitalize}
+.back{display:none;background:none;border:0;font-size:1.2rem}
+.tmsgs{flex:1;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+.m{max-width:75%;background:#2c1a38;border-radius:16px;padding:.5rem .8rem;align-self:flex-start}
+.m.me{align-self:flex-end;background:var(--gold);color:#1a0f1f}
+.m small{display:block;font-size:.72rem;opacity:.7;text-transform:capitalize}.m p{margin:0;overflow-wrap:anywhere}
+.m .x{background:none;border:0;font-size:.72rem;color:var(--red);padding:0}
+.compose{display:flex;gap:.5rem;padding:.75rem;border-top:1px solid var(--line)}
+.ro{padding:.8rem 1rem;border-top:1px solid var(--line);color:var(--mute);font-size:.9rem}
+.ncusers{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:.4rem .8rem}
+.ncusers label{display:flex;align-items:center;gap:.6rem;margin:.3rem 0;color:var(--cream);text-transform:capitalize}
+.ncusers input{width:auto}
+@media(max-width:760px){.msgs{grid-template-columns:1fr}.msgs.open aside{display:none}.msgs:not(.open) section{display:none}.back{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <div class="hero"><div class="logo">DDO</div><p>Ten new hip hop fits for girls every day. Never wear yesterday’s.</p></div>
+  <div class="formwrap">
+    <div class="form">
+      <h2>Sign in</h2>
+      <label for="u">Username</label><input id="u" autocomplete="username">
+      <label for="p">Password</label><input id="p" type="password" autocomplete="current-password">
+      <div class="err" id="err" role="alert"></div>
+      <button class="btn" id="go">Sign in</button>
+    </div>
+  </div>
+</section>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="logo">DDO</div>
+    <nav id="nav"></nav>
+    <span class="who" id="who"></span>
+    <button class="btn ghost" id="out">Sign out</button>
+  </header>
+  <main id="main"></main>
+</div>
+
+<dialog id="newchat"><h2 style="font-size:1.3rem">New chat</h2><p style="color:var(--mute);margin:.5rem 0">Pick one person for a direct chat, or several for a group.</p><div id="ncusers" class="ncusers"></div><label for="nctitle">Group name (optional)</label><input id="nctitle" maxlength="40" autocomplete="off"><div class="err" id="ncerr" role="alert"></div><div style="display:flex;gap:.5rem;margin-top:1rem"><button class="btn" data-startchat>Start chat</button><button class="btn ghost" data-closenc>Cancel</button></div></dialog>
+<dialog id="ar"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><h2 id="artitle" style="font-size:1.3rem"></h2><button class="btn ghost" id="arclose">Close</button></div><div id="armodes" class="modes"></div><div id="arstage"></div><p id="armsg" role="status"></p></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ---------- Supabase connection (the publishable key is safe in a public page) ---------- */
+const SUPABASE_URL='https://pptgrbiaqydsozgvolux.supabase.co';
+const SUPABASE_KEY='sb_publishable_4njQfpTX80CwaW1UljrzxA_cMzDZxT8';
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const emailOf=n=>n.trim().toLowerCase()+'@ddo.app';
+const fail=()=>alert('That didn’t go through. Check your connection and try again.');
+let me=null,tab='today';
+const S={settings:{likes:true,saves:true,ar:true,messaging:true},saves:[],likes:[],dancers:[]};
+
+/* ---------- daily outfit engine ---------- */
+const TOPS=['Cropped graphic hoodie','Oversized tee knotted at the waist','Cropped zip-up track jacket','Cropped mesh basketball jersey','Fitted baby tee','Cropped varsity bomber','Long-sleeve crop top','Oversized flannel over a fitted tank'];
+const BOTTOMS=['Baggy low-rise cargo pants','Wide-leg distressed jeans','Nylon track pants','Parachute pants','Cargo mini skirt over bike shorts','Flared track pants','Camo cargo pants','Loose sweatpants'];
+const SHOES=['Chunky platform sneakers','White high-top sneakers','Retro runners','Black high-top sneakers','Combat boots','Court sneakers'];
+const EXTRAS=['Snapback cap','Beanie','Bucket hat','Big gold hoop earrings','Bandana headband','Mini crossbody bag','Shades','Layered gold chains'];
+const VIBES=['Boom Bap','Trap Soul','Cypher','Block Party','Golden Era','Late Night','Cipher Kings','Break Beat','Uptown','Studio Session','Rooftop','Basement Show','Soundcheck','Backspin'];
+const PAL=[['#e8b94c','#1c1c24','#f4ede1'],['#d23b57','#23232b','#e8b94c'],['#3f7cd9','#f4ede1','#15151c'],['#4caf7d','#2a2a33','#f4ede1'],['#8a5cf5','#15151c','#e8b94c'],['#f08a3c','#2b2b35','#f4ede1'],['#f4ede1','#3b3b46','#d23b57'],['#1c1c24','#8a8a99','#e8b94c']];
+const PALN=['gold and black','crimson and charcoal','royal blue and cream','green and charcoal','purple and black','orange and charcoal','cream and grey','black and silver'];
+const BG=['#3a1f4d','#4d1f2e','#1f3a4d','#1f4d3a','#4d3a1f','#2e1f4d'];
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function rawDay(key,avoid=new Set()){
+  const r=rng(hash(key)),pick=a=>a[Math.floor(r()*a.length)],out=[],seen=new Set();
+  let guard=0;
+  while(out.length<10&&guard++<500){
+    const top=pick(TOPS),bottom=pick(BOTTOMS),shoes=pick(SHOES),extra=pick(EXTRAS),pi=Math.floor(r()*PAL.length),bg=pick(BG),vibe=pick(VIBES);
+    const sig=[top,bottom,shoes,extra].join('|');
+    if(seen.has(sig)||avoid.has(sig))continue;
+    seen.add(sig);out.push({id:key+'#'+out.length,date:key,name:vibe,top,bottom,shoes,extra,pal:PAL[pi],pn:PALN[pi],bg});
+  }
+  return out;
+}
+function today(d=new Date()){
+  const y=new Date(d);y.setDate(y.getDate()-1);
+  const yest=new Set(rawDay(dkey(y)).map(o=>[o.top,o.bottom,o.shoes,o.extra].join('|')));
+  return rawDay(dkey(d),yest); // none of today's combos repeat yesterday's
+}
+let imgBust='';
+function art(o,wide){
+  const url=SUPABASE_URL+'/storage/v1/object/public/outfits/'+o.id.replace('#','-')+'-v2.jpg'+(imgBust?'?v='+imgBust:'');
+  return `<div class="artwrap">${svgArt(o,wide)}<img class="photo" loading="lazy" alt="AI image of the ${esc(o.name)} outfit" src="${url}" onload="this.classList.add('on')" onerror="this.remove()"></div>`;
+}
+function svgArt(o,wide){
+  const [a,b,c]=o.pal;
+  return `<svg class="art" viewBox="0 0 ${wide?320:200} ${wide?200:250}" role="img" aria-label="${esc(o.top)}, ${esc(o.bottom)}, ${esc(o.shoes)}">
+  <rect width="100%" height="100%" fill="${o.bg}"/><circle cx="50%" cy="46%" r="${wide?80:70}" fill="#ffffff0d"/>
+  <g transform="translate(${wide?60:0} 0)">
+  <circle cx="100" cy="52" r="20" fill="#c99a76"/>
+  ${o.extra.match(/cap|Beanie|Bucket|Bandana/)?`<path d="M78 48q22-30 44 0z" fill="${c}"/>`:''}
+  ${o.extra==='Shades'?`<rect x="86" y="50" width="28" height="7" rx="3" fill="#111"/>`:''}
+  <path d="M62 82q38-16 76 0l12 62h-26l-2-30h-44l-2 30H50z" fill="${a}"/>
+  ${/chain/.test(o.extra)?`<path d="M84 84q16 26 32 0" stroke="#e8b94c" stroke-width="3" fill="none"/>`:''}
+  <path d="M72 140h56l8 70h-24l-12-46-12 46H64z" fill="${b}"/>
+  <rect x="58" y="208" width="38" height="14" rx="6" fill="${c}"/><rect x="104" y="208" width="38" height="14" rx="6" fill="${c}"/>
+  </g></svg>`;
+}
+
+/* ---------- data ---------- */
+async function loadSettings(){const {data}=await db.from('settings').select('likes,saves,ar,messaging').eq('id',1).single();if(data)S.settings=data}
+async function loadDancers(){const {data}=await db.from('profiles').select('username').eq('role','dancer').order('username');S.dancers=(data||[]).map(d=>d.username)}
+async function loadAll(){
+  const [sv,lk]=await Promise.all([db.from('saves').select('outfit').order('created_at',{ascending:false}),db.from('likes').select('outfit_id'),loadSettings()]);
+  S.saves=(sv.data||[]).map(r=>r.outfit);S.likes=(lk.data||[]).map(r=>r.outfit_id);
+  if(me.role==='admin')await loadDancers();
+}
+async function callAdmin(body){
+  const {data:{session}}=await db.auth.getSession();
+  if(!session)return 'Your sign-in has expired. Sign out, sign in again, and retry.';
+  // send the signed-in user's own token explicitly, so a restored session can't fall back to the public key
+  const {data,error}=await db.functions.invoke('admin-users',{body,headers:{Authorization:'Bearer '+session.access_token}});
+  if(error){let m='Couldn’t reach the server. Check that the admin-users function is deployed.';try{m=(await error.context.json()).error||m}catch{}return m}
+  return data&&data.error?data.error:null;
+}
+
+/* ---------- views ---------- */
+function card(o,i,view){
+  const s=S.settings,saved=S.saves.some(x=>x.id===o.id),liked=S.likes.includes(o.id);
+  return `<article class="card">${art(o,i===0&&view!=='saved')}
+  <div class="meta"><h3>${esc(o.name)}</h3>
+  <ul><li>${esc(o.top)}</li><li>${esc(o.bottom)}</li><li>${esc(o.shoes)}</li><li>${esc(o.extra)}</li></ul>
+  <div class="acts">
+   ${s.likes?`<button class="like" aria-pressed="${liked}" data-like="${o.id}">${liked?'Liked':'Like'}</button>`:''}
+   ${s.saves?`<button aria-pressed="${saved}" data-save="${o.id}">${saved?'Saved':'Save'}</button>`:''}
+   ${s.ar?`<button data-ar="${o.id}">View in 3D</button>`:''}
+  </div></div></article>`;
+}
+function renderDancer(){
+  const s=S.settings;
+  if(tab==='saved'&&!s.saves)tab='today';
+  if(tab==='messages'&&!s.messaging)tab='today';
+  $('nav').innerHTML=`<button aria-current="${tab==='today'}" data-tab="today">Today</button>`+(s.saves?`<button aria-current="${tab==='saved'}" data-tab="saved">Saved</button>`:'')+(s.messaging?`<button aria-current="${tab==='messages'}" data-tab="messages">Messages</button>`:'');
+  if(tab==='today'){
+    const d=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+    $('main').innerHTML=`<div class="head"><div><p>${d}</p><h1>Today’s 10 fits</h1></div><p>A fresh drop at midnight.</p></div><div class="grid">${today().map((o,i)=>card(o,i)).join('')}</div>`;
+  }else if(tab==='messages'){renderMessages()
+  }else{
+    $('main').innerHTML=`<div class="head"><h1>Saved fits</h1><p>${S.saves.length} saved</p></div>`+(S.saves.length?`<div class="grid">${S.saves.map((o,i)=>card(o,i,'saved')).join('')}</div>`:`<div class="empty">Nothing saved yet. Tap Save on any outfit and it will stay here.</div>`);
+  }
+}
+function renderAdmin(){
+  if(!['dancers','features','preview','messages'].includes(tab))tab='dancers';
+  $('nav').innerHTML=['dancers','features','preview','messages'].map(t=>`<button aria-current="${tab===t}" data-tab="${t}">${{dancers:'Dancers',features:'Features',preview:'Today’s drop',messages:'Messages'}[t]}</button>`).join('');
+  const m=$('main'),ds=S.dancers;
+  if(tab==='dancers'){
+    m.innerHTML=`<div class="head"><h1>Dancers</h1><p>${ds.length} account${ds.length===1?'':'s'}</p></div>
+    <div class="panel"><h2>Add a dancer</h2><div class="add"><div><label for="nu">Username</label><input id="nu" autocomplete="off"></div><div><label for="np">Password (6+ characters)</label><input id="np" autocomplete="off"></div><button class="btn" id="addbtn">Add dancer</button></div><div class="err" id="aerr" role="alert"></div></div>
+    <div class="panel"><h2>All dancers</h2>${ds.length?ds.map(u=>`<div class="row"><span style="text-transform:capitalize">${esc(u)}</span><button class="btn danger" data-del="${esc(u)}">Delete</button></div>`).join(''):'<p style="color:var(--mute)">No dancers yet. Add the first one above.</p>'}</div>`;
+  }else if(tab==='features'){
+    const s=S.settings;
+    const f=[['likes','Likes','Dancers can like outfits'],['saves','Saving','Dancers can save outfits and use the Saved page'],['ar','3D / AR button','Show “View in 3D” on each outfit'],['messaging','Messaging','Dancers can send and read messages']];
+    m.innerHTML=`<div class="head"><h1>Features</h1><p>Changes apply to every dancer.</p></div><div class="panel">${f.map(([k,t,d])=>`<div class="row"><div><strong>${t}</strong><div style="color:var(--mute);font-size:.9rem">${d}</div></div><input type="checkbox" class="switch" data-set="${k}" ${s[k]?'checked':''} aria-label="${t}"></div>`).join('')}</div>`;
+  }else if(tab==='messages'){renderMessages()
+  }else{
+    m.innerHTML=`<div class="head"><h1>Today’s drop</h1><p>What dancers see right now. Pictures are drawn automatically each day.</p></div><div class="grid">${today().map((o,i)=>card(o,i)).join('')}</div>`;
+  }
+}
+const render=()=>{if(tab!=='messages')stopPoll();me.role==='admin'?renderAdmin():renderDancer()};
+
+/* ---------- sign in / out ---------- */
+const showErr=m=>{$('err').textContent=m};
+async function enter(session){
+  const {data:p}=await db.from('profiles').select('username,role').eq('id',session.user.id).single();
+  if(!p){await db.auth.signOut();showErr('This account has no profile yet. Ask the admin to finish setting it up.');return}
+  me={id:session.user.id,name:p.username,role:p.role};
+  await loadAll();
+  $('login').classList.add('hidden');$('app').classList.remove('hidden');
+  $('who').style.textTransform='capitalize';
+  $('who').textContent=me.name+(me.role==='admin'?' · admin':'');
+  tab=me.role==='admin'?'dancers':'today';render();
+}
+async function login(){
+  const n=$('u').value.trim(),pw=$('p').value;
+  if(!n||!pw){showErr('Enter your username and password.');return}
+  showErr('');$('go').disabled=true;
+  const {data,error}=await db.auth.signInWithPassword({email:emailOf(n),password:pw});
+  $('go').disabled=false;
+  if(error){
+    const bad=/invalid login/i.test(error.message);
+    showErr((bad?'That username and password don’t match. Check both and try again.':'Sign-in problem: '+error.message)+(bad?'':''));
+    console.error('DDO sign-in error:',error);return
+  }
+  await enter(data.session);
+}
+$('go').onclick=login;
+$('p').onkeydown=e=>{if(e.key==='Enter')login()};
+$('out').onclick=async()=>{await db.auth.signOut();location.reload()};
+
+/* ---------- actions ---------- */
+async function toggleLike(id){
+  const on=S.likes.includes(id);
+  S.likes=on?S.likes.filter(x=>x!==id):[...S.likes,id];render();
+  const {error}=await(on?db.from('likes').delete().match({user_id:me.id,outfit_id:id}):db.from('likes').insert({user_id:me.id,outfit_id:id}));
+  if(error){S.likes=on?[...S.likes,id]:S.likes.filter(x=>x!==id);render();fail()}
+}
+async function toggleSave(id){
+  const idx=S.saves.findIndex(o=>o.id===id);
+  if(idx>=0){
+    const old=S.saves[idx];S.saves.splice(idx,1);render();
+    const {error}=await db.from('saves').delete().match({user_id:me.id,outfit_id:id});
+    if(error){S.saves.splice(idx,0,old);render();fail()}
+  }else{
+    const o=today().find(x=>x.id===id);if(!o)return;
+    S.saves.unshift(o);render();
+    const {error}=await db.from('saves').insert({user_id:me.id,outfit_id:id,outfit:o});
+    if(error){S.saves.shift();render();fail()}
+  }
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,input.switch');if(!t||!me)return;
+  if(t.dataset.tab){tab=t.dataset.tab;if(me.role!=='admin')await loadSettings();render()}
+  else if(t.dataset.ar)openAR(t.dataset.ar);
+  else if(t.dataset.mode)setMode(t.dataset.mode);
+  else if(t.id==='arclose')$('ar').close();
+  else if(t.dataset.conv)openConv(t.dataset.conv);
+  else if(t.dataset.view){M.view=t.dataset.view;drawList()}
+  else if(t.dataset.back!==undefined){M.open=null;$('msgsbox').classList.remove('open');drawList();drawThread()}
+  else if(t.dataset.newchat!==undefined)openNewChat();
+  else if(t.dataset.closenc!==undefined)$('newchat').close();
+  else if(t.dataset.startchat!==undefined)startChat();
+  else if(t.dataset.sendmsg!==undefined)sendMsg();
+  else if(t.dataset.delmsg)delMsg(t.dataset.delmsg);
+  else if(t.dataset.delconv)delConv(t.dataset.delconv);
+  else if(t.dataset.like)toggleLike(t.dataset.like);
+  else if(t.dataset.save)toggleSave(t.dataset.save);
+  else if(t.dataset.set){
+    const k=t.dataset.set,v=t.checked;S.settings[k]=v;
+    const {error}=await db.from('settings').update({[k]:v}).eq('id',1);
+    if(error){S.settings[k]=!v;t.checked=!v;fail()}
+  }
+  else if(t.dataset.del){
+    if(!confirm('Delete '+t.dataset.del+'? Their saved outfits will be removed too.'))return;
+    const err=await callAdmin({action:'delete',username:t.dataset.del});
+    if(err){alert(err);return}
+    await loadDancers();render();
+  }else if(t.id==='addbtn'){
+    const n=$('nu').value.trim(),p=$('np').value;
+    if(n.length<2||p.length<6){$('aerr').textContent='Use a username of 2+ characters and a password of 6+ characters.';return}
+    t.disabled=true;
+    const err=await callAdmin({action:'create',username:n,password:p});
+    if(err){t.disabled=false;$('aerr').textContent=err;return}
+    await loadDancers();render();
+  }
+});
+
+/* ---------- messaging ---------- */
+const M={users:[],convos:[],open:null,msgs:[],view:'mine',timer:null};
+const nameOf=id=>{const u=M.users.find(x=>x.id===id);return u?u.username:'deleted user'};
+const convoName=c=>{if(c.title)return c.title;const o=c.members.filter(id=>id!==me.id);return (o.length?o:c.members).map(nameOf).join(', ')||'Chat'};
+const stopPoll=()=>{if(M.timer){clearInterval(M.timer);M.timer=null}};
+async function loadConvos(){
+  const [cv,lm]=await Promise.all([db.from('conversations').select('id,title,created_at,conversation_members(user_id)'),db.from('messages').select('conversation_id,body,created_at').order('created_at',{ascending:false}).limit(300)]);
+  const last={};(lm.data||[]).forEach(m=>{if(!last[m.conversation_id])last[m.conversation_id]=m});
+  const t=c=>new Date(c.last?c.last.created_at:c.created_at);
+  M.convos=(cv.data||[]).map(c=>({id:c.id,title:c.title,created_at:c.created_at,members:c.conversation_members.map(x=>x.user_id),last:last[c.id]})).sort((a,b)=>t(b)-t(a));
+}
+async function loadMsgs(){
+  if(!M.open){M.msgs=[];return}
+  const {data}=await db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',M.open).order('created_at',{ascending:true}).limit(300);
+  M.msgs=data||[];
+}
+function renderMessages(){
+  $('main').innerHTML=`<div class="head"><h1>Messages</h1></div><div class="msgs${M.open?' open':''}" id="msgsbox"><aside id="clist"></aside><section id="cthread"></section></div>`;
+  drawList();drawThread();initMessages();
+}
+async function initMessages(){
+  if(!M.users.length){const {data}=await db.from('profiles').select('id,username,role');M.users=data||[]}
+  await loadConvos();await loadMsgs();
+  if(tab!=='messages')return;
+  drawList();drawMsgs();
+  stopPoll();M.timer=setInterval(async()=>{if(tab!=='messages'){stopPoll();return}const n=M.msgs.length;await loadConvos();await loadMsgs();drawList();if(M.msgs.length!==n)drawMsgs()},4000);
+}
+function drawList(){
+  const el=$('clist');if(!el)return;
+  const admin=me.role==='admin',list=M.convos.filter(c=>admin&&M.view==='all'||c.members.includes(me.id));
+  el.innerHTML=`<div class="cl"><button class="btn" data-newchat>New chat</button>${admin?`<button data-view="mine" aria-pressed="${M.view==='mine'}">My chats</button><button data-view="all" aria-pressed="${M.view==='all'}">All chats</button>`:''}</div>`+
+  (list.length?list.map(c=>`<button class="ci" data-conv="${c.id}" aria-current="${c.id===M.open}"><b>${esc(convoName(c))}${c.members.includes(me.id)?'':'<span class="tag" style="display:inline">admin view</span>'}</b><span>${c.last?esc(c.last.body):'No messages yet'}</span></button>`).join(''):'<div class="empty">No chats yet. Tap New chat to start one.</div>');
+}
+function drawThread(){
+  const el=$('cthread');if(!el)return;
+  const c=M.convos.find(x=>x.id===M.open);
+  if(!c){el.innerHTML='<div class="empty">Pick a chat or start a new one.</div>';return}
+  const member=c.members.includes(me.id);
+  el.innerHTML=`<div class="thead"><button class="back" data-back aria-label="Back to chats">←</button><strong>${esc(convoName(c))}</strong>${member?'':'<span class="tag">admin view</span>'}${me.role==='admin'?`<button class="btn danger" style="margin-left:auto;padding:.3rem .9rem;font-size:.85rem" data-delconv="${c.id}">Delete chat</button>`:''}</div><div class="tmsgs" id="tmsgs"></div>`+(member?`<div class="compose"><input id="minput" maxlength="1000" placeholder="Message" autocomplete="off" aria-label="Message"><button class="btn" data-sendmsg>Send</button></div>`:'<div class="ro">You are viewing this chat as admin. You can reply only in chats you are a member of.</div>');
+  drawMsgs();
+}
+function drawMsgs(){
+  const el=$('tmsgs');if(!el)return;
+  const atEnd=el.scrollHeight-el.scrollTop-el.clientHeight<80||!el.children.length;
+  el.innerHTML=M.msgs.map(m=>`<div class="m${m.sender_id===me.id?' me':''}"><small>${esc(nameOf(m.sender_id))} · ${new Date(m.created_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</small><p>${esc(m.body)}</p>${me.role==='admin'?`<button class="x" data-delmsg="${m.id}">Delete</button>`:''}</div>`).join('')||'<div class="empty">No messages yet. Say hi.</div>';
+  if(atEnd)el.scrollTop=el.scrollHeight;
+}
+async function openConv(id){
+  M.open=id;M.msgs=[];$('msgsbox').classList.add('open');drawList();drawThread();
+  await loadMsgs();drawMsgs();
+}
+async function sendMsg(){
+  const i=$('minput');if(!i||!M.open)return;const b=i.value.trim();if(!b)return;i.value='';
+  const {error}=await db.from('messages').insert({conversation_id:M.open,sender_id:me.id,body:b});
+  if(error){i.value=b;fail();return}
+  await loadMsgs();drawMsgs();await loadConvos();drawList();
+}
+async function delMsg(id){
+  if(!confirm('Delete this message for everyone?'))return;
+  const {error}=await db.from('messages').delete().eq('id',id);
+  if(error){fail();return}
+  await loadMsgs();drawMsgs();await loadConvos();drawList();
+}
+async function delConv(id){
+  if(!confirm('Delete this whole chat and every message in it, for everyone? This can’t be undone.'))return;
+  const {data,error}=await db.from('conversations').delete().eq('id',id).select('id');
+  if(error||!data||!data.length){alert('Couldn’t delete that chat. Make sure the delete-chats SQL has been run in Supabase.');return}
+  M.open=null;M.msgs=[];$('msgsbox').classList.remove('open');
+  await loadConvos();drawList();drawThread();
+}
+function openNewChat(){
+  const others=M.users.filter(u=>u.id!==me.id);
+  $('ncusers').innerHTML=others.length?others.map(u=>`<label><input type="checkbox" value="${u.id}">${esc(u.username)}${u.role==='admin'?' (admin)':''}</label>`).join(''):'<p style="color:var(--mute)">No one else has an account yet.</p>';
+  $('nctitle').value='';$('ncerr').textContent='';$('newchat').showModal();
+}
+async function startChat(){
+  const ids=[...document.querySelectorAll('#ncusers input:checked')].map(x=>x.value),title=$('nctitle').value.trim();
+  if(!ids.length){$('ncerr').textContent='Pick at least one person.';return}
+  if(ids.length===1&&!title){ // reuse an existing direct chat instead of making a duplicate
+    const ex=M.convos.find(c=>!c.title&&c.members.length===2&&c.members.includes(me.id)&&c.members.includes(ids[0]));
+    if(ex){$('newchat').close();await openConv(ex.id);return}
+  }
+  const {data,error}=await db.rpc('start_conversation',{member_ids:ids,title:title||null});
+  if(error||!data){$('ncerr').textContent='Couldn’t start that chat. Try again.';return}
+  $('newchat').close();M.view='mine';await loadConvos();await openConv(data);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='minput')sendMsg()});
+
+/* ---------- AR / 3D ---------- */
+let arO=null,camStream=null,camRun=false,armTok=0;
+const imgUrl=o=>SUPABASE_URL+'/storage/v1/object/public/outfits/'+o.id.replace('#','-')+'-v2.jpg';
+const MODES=[['real','Realistic 3D (photo)'],['mannequin','Cartoon mannequin'],['poster','Life-size poster'],['tryon','Camera try-on']];
+const say=m=>{$('armsg').textContent=m};
+function stopCam(){camRun=false;if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
+$('ar').addEventListener('close',stopCam);
+function openAR(id){
+  arO=[...today(),...S.saves].find(o=>o.id===id);if(!arO)return;
+  $('artitle').textContent=arO.name+' · 3D & AR';
+  $('armodes').innerHTML=MODES.map(([k,t])=>`<button data-mode="${k}" aria-current="false">${t}</button>`).join('');
+  $('ar').showModal();setMode('real');
+}
+async function setMode(m){
+  stopCam();const tok=++armTok;
+  document.querySelectorAll('#armodes button').forEach(b=>b.setAttribute('aria-current',b.dataset.mode===m));
+  const st=$('arstage');st.innerHTML='';say('Loading…');
+  try{
+    if(m==='mannequin')await showModel(await buildMannequin(arO),'Drag to spin it. On a phone, tap “View in your room” to place it life-size.',tok);
+    else if(m==='poster')await showModel(await buildPoster(arO),'A life-size photo of the outfit. On a phone, tap “View in your room” to place it.',tok);
+    else if(m==='tryon')await startTryOn(tok);
+    else if(m==='real')await showModel(await buildRelief(arO),'Built from the AI picture, so the clothes look real from the front. Walk around it and the back is flat.',tok);
+  }catch(e){console.error(e);if(tok===armTok)say(/dynamically imported|Failed to fetch|NetworkError|Load failed/i.test(e.message||'')?'Couldn’t load the 3D tools. Check your connection and try again.':e.name==='NotAllowedError'?'Camera permission was blocked. Allow the camera for this site and try again.':(e.message||'Something went wrong loading this view.'))}
+}
+async function showModel(url,msg,tok){
+  await import('https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js');
+  if(tok!==armTok)return;
+  $('arstage').innerHTML=`<model-viewer src="${url}" alt="3D outfit" camera-controls auto-rotate ar ar-modes="webxr scene-viewer quick-look" shadow-intensity="1" style="width:100%;height:100%"><button slot="ar-button" class="btn" style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%)">View in your room</button></model-viewer>`;
+  say(msg);
+}
+async function toGLB(scene){
+  const {GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js');
+  const buf=await new GLTFExporter().parseAsync(scene,{binary:true});
+  return URL.createObjectURL(new Blob([buf],{type:'model/gltf-binary'}));
+}
+async function buildMannequin(o){
+  const T=await import('three'),[a,b,c]=o.pal,skin='#c99a76',gold='#e8b94c',g=new T.Group();
+  const add=(geo,col,x,y,z,r=[0,0,0],sc=[1,1,1])=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:col,roughness:.7}));m.position.set(x,y,z);m.rotation.set(...r);m.scale.set(...sc);g.add(m)};
+  add(new T.SphereGeometry(.11,24,16),skin,0,1.62,0);
+  add(new T.CylinderGeometry(.04,.045,.08),skin,0,1.5,0);
+  add(new T.CapsuleGeometry(.15,.34,6,16),a,0,1.27,0,[0,0,0],[1.1,1,.7]);
+  add(new T.CapsuleGeometry(.17,.1,6,16),b,0,.98,0,[0,0,0],[1.05,1,.75]);
+  for(const s of[-1,1]){
+    add(new T.CapsuleGeometry(.05,.42,6,12),a,s*.26,1.28,0,[0,0,s*.12]);
+    add(new T.CapsuleGeometry(.075,.7,6,12),b,s*.1,.5,0);
+    add(new T.BoxGeometry(.1,.07,.24),c,s*.1,.035,.05);
+  }
+  const e=o.extra;
+  if(/cap|Beanie|Bucket/.test(e))add(new T.SphereGeometry(.12,20,10,0,Math.PI*2,0,Math.PI/2),c,0,1.64,0);
+  if(/Bandana/.test(e))add(new T.TorusGeometry(.11,.02,8,24),c,0,1.66,0,[Math.PI/2,0,0]);
+  if(/chain/.test(e))add(new T.TorusGeometry(.12,.012,8,24),gold,0,1.46,.04,[Math.PI/2.4,0,0]);
+  if(/hoop/.test(e))for(const s of[-1,1])add(new T.TorusGeometry(.03,.006,8,16),gold,s*.11,1.6,0,[0,Math.PI/2,0]);
+  if(/Shades/.test(e))add(new T.BoxGeometry(.2,.04,.03),'#111111',0,1.64,.1);
+  if(/bag/.test(e))add(new T.BoxGeometry(.14,.1,.05),c,.2,1.0,.1);
+  return toGLB(g);
+}
+async function buildPoster(o){
+  const T=await import('three');
+  const tex=await new Promise((ok,no)=>new T.TextureLoader().setCrossOrigin('anonymous').load(imgUrl(o),ok,undefined,()=>no(new Error('This outfit’s AI picture isn’t ready yet, so there is no poster. Try again later.'))));
+  tex.colorSpace=T.SRGBColorSpace;
+  const m=new T.Mesh(new T.PlaneGeometry(1.6,1.6),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));
+  m.position.y=.8;const g=new T.Group();g.add(m);return toGLB(g);
+}
+/* realistic mode: photo + depth map -> 3D relief with the background cut away (free, runs on the device) */
+const relCache=new Map();let depthPipe=null;
+function otsu(d){const h=new Array(256).fill(0);for(let i=0;i<d.length;i++)h[d[i]]++;const n=d.length;let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];let sB=0,wB=0,best=0,thr=128;for(let t=0;t<256;t++){wB+=h[t];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=t*h[t];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>best){best=v;thr=t}}return thr}
+function reliefArrays(g,dw,dh,N,size,relief){
+  const pos=new Float32Array((N+1)*(N+1)*3),uv=new Float32Array((N+1)*(N+1)*2),idx=new Uint32Array(N*N*6);let p=0,u=0;
+  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
+    const fx=i/N,fy=j/N,sx=Math.min(dw-1,Math.round(fx*(dw-1))),sy=Math.min(dh-1,Math.round(fy*(dh-1)));
+    pos[p++]=(fx-.5)*size;pos[p++]=(1-fy)*size;pos[p++]=g[sy*dw+sx]/255*relief;uv[u++]=fx;uv[u++]=1-fy;
+  }
+  let k=0;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;idx.set([a,c,b,b,c,d],k);k+=6}
+  return{pos,uv,idx};
+}
+async function buildRelief(o){
+  if(relCache.has(o.id))return relCache.get(o.id);
+  const T=await import('three');
+  const img=await new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>no(new Error('This outfit’s AI picture isn’t ready yet. Try again later.'));i.src=imgUrl(o)});
+  say('Loading the depth reader. The first time is a one-time download and can take a minute…');
+  if(!depthPipe){const {pipeline}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2/+esm');depthPipe=await pipeline('depth-estimation','Xenova/depth-anything-small-hf')}
+  say('Reading the outfit in 3D…');
+  const out=await depthPipe(img.src),dm=out.depth,dw=dm.width,dh=dm.height,ch=dm.channels||1;
+  const g=new Uint8Array(dw*dh);for(let i=0;i<g.length;i++)g[i]=dm.data[i*ch];
+  const S=1024,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.drawImage(img,0,0,S,S);
+  const id=x.getImageData(0,0,S,S),thr=otsu(g);let fg=0;for(let i=0;i<g.length;i++)if(g[i]>thr)fg++;
+  const cut=fg/g.length>.08&&fg/g.length<.92; // only cut the background away if the split looks sensible
+  if(cut)for(let py=0;py<S;py++)for(let px=0;px<S;px++){const v=g[Math.min(dh-1,(py*dh)>>10)*dw+Math.min(dw-1,(px*dw)>>10)];id.data[(py*S+px)*4+3]=v>thr?255:0}
+  x.putImageData(id,0,0);
+  const {pos,uv,idx}=reliefArrays(g,dw,dh,160,1.6,.35),geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('uv',new T.BufferAttribute(uv,2));geo.setIndex(new T.BufferAttribute(idx,1));
+  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
+  const gr=new T.Group();gr.add(new T.Mesh(geo,new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.5,side:T.DoubleSide})));
+  const url=await toGLB(gr);relCache.set(o.id,url);return url;
+}
+async function startTryOn(tok){
+  $('arstage').innerHTML='<div class="cam"><video id="cv" playsinline muted></video><canvas id="cc"></canvas><img class="ref" src="'+imgUrl(arO)+'" alt="" onerror="this.remove()"></div>';
+  if(!navigator.mediaDevices)throw new Error('This browser can’t use the camera here. Try Chrome or Safari on a phone.');
+  say('Starting the camera…');
+  camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+  const v=$('cv');v.srcObject=camStream;await v.play();
+  say('Loading body tracking. The first time takes a few seconds…');
+  const V=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+  const fs=await V.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  const pl=await V.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'VIDEO',numPoses:1});
+  if(tok!==armTok)return;
+  const c=$('cc'),x=c.getContext('2d');c.width=v.videoWidth;c.height=v.videoHeight;
+  say('Step back so your whole body is in view. The outfit is drawn in simple shapes and colors.');camRun=true;
+  const loop=()=>{if(!camRun)return;if(v.readyState>=2){const r=pl.detectForVideo(v,performance.now());x.clearRect(0,0,c.width,c.height);if(r.landmarks[0])drawOutfit(x,r.landmarks[0],arO,c.width,c.height)}requestAnimationFrame(loop)};
+  loop();
+}
+function drawOutfit(x,L,o,W,H){
+  const [a,b,c]=o.pal,P=i=>({x:L[i].x*W,y:L[i].y*H,v:L[i].visibility??1}),ok=(...i)=>i.every(k=>P(k).v>.4);
+  const d=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y),sw=d(P(11),P(12));
+  const limb=(i,j,w,col)=>{if(!ok(i,j))return;const p=P(i),q=P(j);x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke()};
+  x.globalAlpha=.85;
+  limb(23,25,sw*.4,b);limb(25,27,sw*.34,b);limb(24,26,sw*.4,b);limb(26,28,sw*.34,b);
+  if(ok(23,24)){x.fillStyle=b;x.beginPath();x.moveTo(P(23).x,P(23).y);x.lineTo(P(24).x,P(24).y);x.lineTo(P(26).x,P(26).y);x.lineTo(P(25).x,P(25).y);x.fill()}
+  if(ok(11,12,23,24)){x.fillStyle=a;x.beginPath();[11,12,24,23].forEach((i,k)=>k?x.lineTo(P(i).x,P(i).y):x.moveTo(P(i).x,P(i).y));x.closePath();x.fill()}
+  limb(11,13,sw*.3,a);limb(13,15,sw*.26,a);limb(12,14,sw*.3,a);limb(14,16,sw*.26,a);
+  [27,28].forEach(i=>{if(!ok(i))return;x.fillStyle=c;x.beginPath();x.ellipse(P(i).x,P(i).y+sw*.06,sw*.14,sw*.09,0,0,7);x.fill()});
+  x.globalAlpha=1;
+  if(ok(7,8)){
+    const e1=P(7),e2=P(8),hw=d(e1,e2),cx=(e1.x+e2.x)/2,cy=(e1.y+e2.y)/2,e=o.extra;
+    if(/cap|Beanie|Bucket/.test(e)){x.fillStyle=c;x.beginPath();x.ellipse(cx,cy-hw*.35,hw*.8,hw*.55,0,Math.PI,2*Math.PI);x.fill()}
+    if(/Bandana/.test(e)){x.strokeStyle=c;x.lineWidth=hw*.2;x.beginPath();x.moveTo(e1.x,cy-hw*.45);x.lineTo(e2.x,cy-hw*.45);x.stroke()}
+    if(/hoop/.test(e)){x.strokeStyle='#e8b94c';x.lineWidth=3;[e1,e2].forEach(q=>{x.beginPath();x.arc(q.x,q.y+hw*.15,hw*.14,0,7);x.stroke()})}
+    if(/Shades/.test(e)&&ok(2,5)){x.strokeStyle='#111';x.lineWidth=hw*.2;x.beginPath();x.moveTo(P(2).x,P(2).y);x.lineTo(P(5).x,P(5).y);x.stroke()}
+  }
+  if(/chain/.test(o.extra)&&ok(11,12)){x.strokeStyle='#e8b94c';x.lineWidth=4;x.beginPath();x.moveTo(P(11).x,P(11).y);x.quadraticCurveTo((P(11).x+P(12).x)/2,P(11).y+sw*.7,P(12).x,P(12).y);x.stroke()}
+  if(/bag/.test(o.extra)&&ok(23)){x.fillStyle=c;x.fillRect(P(23).x-sw*.1,P(23).y,sw*.3,sw*.22)}
+}
+
+/* stay signed in across visits */
+db.auth.getSession().then(({data})=>{if(data.session)enter(data.session)});
+</script>
+</body>
+</html>
